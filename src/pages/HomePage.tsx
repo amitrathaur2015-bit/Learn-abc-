@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import kidsImg from '../home-kids.webp'
 import AdSlot from '../components/AdSlot'
 import { isMuted, toggleMute } from '../services/audioService'
 import { getNightMode, setNightMode } from '../services/displaySettingsService'
@@ -11,7 +12,8 @@ interface Props {
 // The whole home screen is drawn with code (SVG) - no pictures. It is drawn on a board
 // 1000 wide and 2060 tall, and scales to any phone width.
 const W = 1000
-const H = 2060
+const SHIFT = 140 // the buttons part is drawn 140 higher than its original numbers
+const H = 2060 - SHIFT
 const FONT = "'Baloo 2', 'Baloo Bhai 2', 'Nunito', system-ui, sans-serif"
 
 // ------------------------------------------------------------------ small pieces ----
@@ -66,135 +68,6 @@ function Tuft({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <path d="M-14,0 C-12,-22 -8,-34 -16,-48 C-4,-38 0,-22 0,0 Z" />
       <path d="M-2,0 C0,-30 6,-46 4,-64 C14,-46 14,-22 10,0 Z" />
       <path d="M8,0 C12,-18 20,-30 30,-40 C28,-24 24,-10 22,0 Z" />
-    </g>
-  )
-}
-
-// ------------------------------------------------------------------ the two kids ----
-
-const SKIN = '#FFD3AB'
-const SKIN_SHADE = '#F2B98C'
-
-function Face({ girl }: { girl?: boolean }) {
-  return (
-    <g>
-      {/* ears */}
-      <circle cx="-90" cy="10" r="18" fill={SKIN} />
-      <circle cx="90" cy="10" r="18" fill={SKIN} />
-      <circle cx="-90" cy="10" r="8" fill="#FFB39B" />
-      <circle cx="90" cy="10" r="8" fill="#FFB39B" />
-      {/* head */}
-      <ellipse cx="0" cy="6" rx="92" ry="88" fill={SKIN} />
-      <ellipse cx="0" cy="50" rx="70" ry="40" fill={SKIN_SHADE} opacity="0.35" />
-      {/* eyes */}
-      {[-34, 34].map((ex) => (
-        <g key={ex}>
-          <ellipse cx={ex} cy="8" rx="18" ry="23" fill="#fff" />
-          <ellipse cx={ex} cy="11" rx="14" ry="19" fill="#4A2A14" />
-          <ellipse cx={ex} cy="12" rx="9" ry="13" fill="#2A150A" />
-          <circle cx={ex + 5} cy="3" r="6" fill="#fff" />
-          <circle cx={ex - 5} cy="18" r="3" fill="#fff" />
-        </g>
-      ))}
-      {girl &&
-        [-34, 34].map((ex) => (
-          <path key={ex} d={`M${ex - 19},-8 q${ex < 0 ? -6 : 6},-8 ${ex < 0 ? -12 : 12},-6`} stroke="#4A2A14" strokeWidth="4" fill="none" strokeLinecap="round" />
-        ))}
-      {/* eyebrows */}
-      <path d="M-56,-24 Q-38,-36 -16,-26" stroke="#5B3517" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path d="M56,-24 Q38,-36 16,-26" stroke="#5B3517" strokeWidth="6" fill="none" strokeLinecap="round" />
-      {/* cheeks */}
-      <circle cx="-62" cy="42" r="15" fill="#FF8FA3" opacity="0.55" />
-      <circle cx="62" cy="42" r="15" fill="#FF8FA3" opacity="0.55" />
-      {/* nose */}
-      <path d="M-5,36 Q0,41 5,36" stroke="#D9906A" strokeWidth="4" fill="none" strokeLinecap="round" />
-      {/* open smile */}
-      <path d="M-30,52 Q0,100 30,52 Z" fill="#8A2230" />
-      <path d="M-24,53 Q0,60 24,53 Q22,62 0,63 Q-22,62 -24,53 Z" fill="#fff" />
-      <path d="M-14,78 Q0,66 14,78 Q0,92 -14,78 Z" fill="#FF7A8C" />
-    </g>
-  )
-}
-
-function Boy() {
-  return (
-    <g>
-      {/* backpack */}
-      <rect x="-122" y="78" width="62" height="170" rx="28" fill="#2A63DB" />
-      <rect x="60" y="78" width="62" height="170" rx="28" fill="#2A63DB" />
-      {/* body */}
-      <path d="M-100,160 Q-100,96 -48,90 L48,90 Q100,96 100,160 L100,330 L-100,330 Z" fill="#F7F9FF" stroke="#D6DFF3" strokeWidth="4" />
-      <path d="M-64,92 L-38,92 L-30,330 L-72,330 Z" fill="#3A78F0" />
-      <path d="M64,92 L38,92 L30,330 L72,330 Z" fill="#3A78F0" />
-      <circle cx="-51" cy="160" r="7" fill="#FFD43B" />
-      <circle cx="51" cy="160" r="7" fill="#FFD43B" />
-      {/* neck and collar */}
-      <rect x="-24" y="66" width="48" height="40" rx="16" fill={SKIN_SHADE} />
-      <path d="M-30,90 L0,128 L30,90 L18,86 L0,104 L-18,86 Z" fill="#DCE9FF" stroke="#C3D6F5" strokeWidth="2" />
-      {/* left arm (resting) */}
-      <circle cx="-96" cy="150" r="34" fill="#F7F9FF" stroke="#D6DFF3" strokeWidth="4" />
-      {/* right arm: thumbs up */}
-      <path d="M86,140 C150,140 178,92 172,38" stroke={SKIN} strokeWidth="46" fill="none" strokeLinecap="round" />
-      <circle cx="92" cy="146" r="38" fill="#F7F9FF" stroke="#D6DFF3" strokeWidth="4" />
-      <circle cx="170" cy="20" r="38" fill={SKIN} />
-      <rect x="152" y="-52" width="32" height="64" rx="16" fill={SKIN} />
-      <path d="M142,26 q14,10 34,4 M142,42 q14,10 34,4" stroke={SKIN_SHADE} strokeWidth="4" fill="none" strokeLinecap="round" />
-      {/* head */}
-      <Face />
-      {/* hair */}
-      <path
-        d="M-98,-4 C-112,-96 -42,-132 6,-124 C68,-132 116,-78 98,-2 C92,-36 62,-56 34,-52 C14,-70 -18,-72 -40,-56 C-70,-52 -90,-34 -98,-4 Z"
-        fill="#5A3414"
-      />
-      <path d="M-30,-118 C-20,-146 18,-150 30,-122 C14,-134 -10,-134 -30,-118 Z" fill="#5A3414" />
-      <path d="M-60,-88 C-40,-110 -10,-116 20,-114" stroke="#7A4A20" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.7" />
-    </g>
-  )
-}
-
-function Girl() {
-  return (
-    <g>
-      {/* hair behind */}
-      <path d="M-104,0 C-120,90 -112,150 -84,170 L-60,100 Z" fill="#5A3414" />
-      <path d="M104,0 C120,90 112,150 84,170 L60,100 Z" fill="#5A3414" />
-      {/* body: white blouse and pink dungarees */}
-      <path d="M-100,160 Q-100,96 -48,90 L48,90 Q100,96 100,160 L100,330 L-100,330 Z" fill="#fff" stroke="#EBD9E1" strokeWidth="4" />
-      <path d="M-58,170 L58,170 L66,330 L-66,330 Z" fill="#F4577A" />
-      <path d="M-58,92 L-34,92 L-44,176 L-62,176 Z" fill="#F4577A" />
-      <path d="M58,92 L34,92 L44,176 L62,176 Z" fill="#F4577A" />
-      <circle cx="-48" cy="186" r="8" fill="#FFD43B" />
-      <circle cx="48" cy="186" r="8" fill="#FFD43B" />
-      <rect x="-26" y="205" width="52" height="38" rx="10" fill="#E83E65" />
-      <rect x="-24" y="66" width="48" height="40" rx="16" fill={SKIN_SHADE} />
-      <path d="M-30,90 L0,122 L30,90 L18,86 L0,100 L-18,86 Z" fill="#fff" stroke="#EBD9E1" strokeWidth="2" />
-      {/* left arm resting */}
-      <circle cx="-98" cy="150" r="34" fill="#fff" stroke="#EBD9E1" strokeWidth="4" />
-      {/* right arm: waving */}
-      <path d="M88,140 C146,132 176,96 176,50" stroke={SKIN} strokeWidth="44" fill="none" strokeLinecap="round" />
-      <circle cx="92" cy="146" r="38" fill="#fff" stroke="#EBD9E1" strokeWidth="4" />
-      <g transform="translate(176 24) rotate(10)">
-        <ellipse cx="0" cy="0" rx="36" ry="40" fill={SKIN} />
-        {[-26, -9, 9, 26].map((fx, i) => (
-          <rect key={fx} x={fx - 8} y={-64 + (i === 0 || i === 3 ? 10 : 0)} width="16" height="40" rx="8" fill={SKIN} />
-        ))}
-        <rect x="-56" y="-8" width="16" height="34" rx="8" fill={SKIN} transform="rotate(-34 -48 10)" />
-      </g>
-      {/* head */}
-      <Face girl />
-      {/* hair top and fringe */}
-      <path
-        d="M-100,0 C-116,-98 -40,-134 8,-126 C70,-134 118,-80 100,0 C96,-40 70,-66 40,-70 C30,-34 -20,-44 -40,-72 C-70,-66 -94,-40 -100,0 Z"
-        fill="#5A3414"
-      />
-      <path d="M-62,-84 C-40,-110 -8,-118 24,-114" stroke="#7A4A20" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.7" />
-      {/* pink bow */}
-      <g transform="translate(62 -108) rotate(18)">
-        <path d="M0,0 C-30,-44 -86,-28 -74,6 C-70,30 -28,24 0,0 Z" fill="#FF4F9A" stroke="#D93680" strokeWidth="4" />
-        <path d="M0,0 C30,-44 86,-28 74,6 C70,30 28,24 0,0 Z" fill="#FF4F9A" stroke="#D93680" strokeWidth="4" />
-        <path d="M-48,-4 C-40,-16 -26,-14 -14,-4 M48,-4 C40,-16 26,-14 14,-4" stroke="#FF9CC8" strokeWidth="5" fill="none" strokeLinecap="round" />
-        <circle r="17" fill="#FF70AE" stroke="#D93680" strokeWidth="4" />
-      </g>
     </g>
   )
 }
@@ -530,44 +403,36 @@ export function HomeScene({ onOpenCard, muted, night, onToggleSound, onToggleNig
       {/* ---- sky ---- */}
       <rect width={W} height={H} fill="url(#gSky)" />
       <Cloud x={120} y={250} s={0.8} />
-      <Cloud x={880} y={190} s={0.7} />
-      <Cloud x={810} y={470} s={0.6} />
-      <Cloud x={190} y={1010} s={0.7} />
-      <Cloud x={840} y={1090} s={0.6} />
+      <Cloud x={885} y={200} s={0.7} />
+      <Cloud x={905} y={395} s={0.5} />
 
       {/* ---- green bushes behind the kids ---- */}
-      <ellipse cx="-10" cy="800" rx="170" ry="190" fill="url(#gHillBack)" />
-      <ellipse cx="1010" cy="800" rx="170" ry="190" fill="url(#gHillBack)" />
-      <ellipse cx="40" cy="830" rx="110" ry="130" fill="#46B826" />
-      <ellipse cx="960" cy="830" rx="110" ry="130" fill="#46B826" />
+      <ellipse cx="-10" cy="650" rx="170" ry="170" fill="url(#gHillBack)" />
+      <ellipse cx="1010" cy="650" rx="170" ry="170" fill="url(#gHillBack)" />
+      <ellipse cx="40" cy="700" rx="110" ry="120" fill="#46B826" />
+      <ellipse cx="960" cy="700" rx="110" ry="120" fill="#46B826" />
 
       {/* ---- rainbow ---- */}
       {['#FF4D4D', '#FF9A2E', '#FFD93A', '#5ED04A', '#36AEEF', '#4B5BEA', '#A55AF0'].map((c, i) => (
-        <path key={c} d={`M${500 - (380 - i * 28)},820 A${380 - i * 28},${380 - i * 28} 0 0 1 ${500 + (380 - i * 28)},820`} stroke={c} strokeWidth="29" fill="none" />
+        <path key={c} d={`M${500 - (240 - i * 17)},700 A${240 - i * 17},${240 - i * 17} 0 0 1 ${500 + (240 - i * 17)},700`} stroke={c} strokeWidth="17.5" fill="none" />
       ))}
-      <Cloud x={190} y={790} s={0.95} />
-      <Cloud x={810} y={790} s={0.95} />
+      <Cloud x={322} y={668} s={0.55} />
+      <Cloud x={678} y={668} s={0.55} />
 
-      <text x="520" y="708" textAnchor="middle" textLength="205" lengthAdjust="spacingAndGlyphs" fontFamily={FONT} fontWeight="700" fontSize="44" fill="#1B2D9C" transform="rotate(-5 520 708)">
+      <text x="500" y="612" textAnchor="middle" textLength="168" lengthAdjust="spacingAndGlyphs" fontFamily={FONT} fontWeight="700" fontSize="36" fill="#1B2D9C" transform="rotate(-4 500 612)">
         Let&apos;s learn
       </text>
-      <text x="520" y="760" textAnchor="middle" textLength="128" lengthAdjust="spacingAndGlyphs" fontFamily={FONT} fontWeight="700" fontSize="44" fill="#1B2D9C" transform="rotate(-5 520 760)">
+      <text x="500" y="652" textAnchor="middle" textLength="105" lengthAdjust="spacingAndGlyphs" fontFamily={FONT} fontWeight="700" fontSize="36" fill="#1B2D9C" transform="rotate(-4 500 652)">
         today!
       </text>
-      <path d="M452,786 Q512,804 580,778" stroke="#FFC21F" strokeWidth="8" fill="none" strokeLinecap="round" />
 
-      {/* ---- the kids ---- */}
-      <g transform="translate(205 575)">
-        <Boy />
-      </g>
-      <g transform="translate(772 575)">
-        <Girl />
-      </g>
-      <Star x={70} y={470} r={30} rot={-10} />
-      <Star x={150} y={395} r={20} rot={12} />
-      <Star x={930} y={455} r={30} rot={10} />
-      <Star x={860} y={385} r={18} rot={-8} />
-      <Star x={955} y={560} r={14} rot={0} />
+      {/* ---- the boy and the girl (from the picture) ---- */}
+      <image href={kidsImg} x="-20" y="410" width="1040" height="280" preserveAspectRatio="none" />
+      <Star x={48} y={392} r={28} rot={-10} />
+      <Star x={135} y={385} r={20} rot={12} />
+      <Star x={945} y={430} r={30} rot={10} />
+      <Star x={868} y={388} r={18} rot={-8} />
+      <Star x={962} y={525} r={14} rot={0} />
 
       {/* ---- title ---- */}
       <g filter="url(#fSoft)">
@@ -630,6 +495,7 @@ export function HomeScene({ onOpenCard, muted, night, onToggleSound, onToggleNig
         )}
       </Tappable>
 
+      <g transform={`translate(0 ${-SHIFT})`}>
       {/* ---- Writing Practice card ---- */}
       <Tappable id="writing" label="Writing Practice" pressed={pressed} setPressed={setPressed} onClick={() => onOpenCard('writing')}>
         <rect x="32" y="846" width="936" height="330" rx="72" fill="#000" opacity="0.12" />
@@ -687,8 +553,8 @@ export function HomeScene({ onOpenCard, muted, night, onToggleSound, onToggleNig
       })}
 
       {/* ---- grass, hills and flowers ---- */}
-      <path d={`M0,1990 C160,1930 300,1950 470,1985 C640,2020 800,1940 1000,1975 L1000,${H} L0,${H} Z`} fill="url(#gHillBack)" />
-      <path d={`M0,2018 C200,1975 380,2010 560,2030 C740,2048 880,2000 1000,2020 L1000,${H} L0,${H} Z`} fill="url(#gHillFront)" />
+      <path d={`M0,1990 C160,1930 300,1950 470,1985 C640,2020 800,1940 1000,1975 L1000,${H + SHIFT} L0,${H + SHIFT} Z`} fill="url(#gHillBack)" />
+      <path d={`M0,2018 C200,1975 380,2010 560,2030 C740,2048 880,2000 1000,2020 L1000,${H + SHIFT} L0,${H + SHIFT} Z`} fill="url(#gHillFront)" />
       <Tuft x={70} y={2030} s={0.7} />
       <Tuft x={430} y={2040} s={0.6} />
       <Tuft x={760} y={2036} s={0.7} />
@@ -700,6 +566,7 @@ export function HomeScene({ onOpenCard, muted, night, onToggleSound, onToggleNig
       <Daisy x={690} y={2044} s={0.65} />
       <Daisy x={850} y={2008} s={0.9} petal="#FFB3D1" />
       <Daisy x={930} y={2040} s={0.7} />
+      </g>
     </svg>
   )
 }
