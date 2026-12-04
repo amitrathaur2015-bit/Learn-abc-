@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import kidsImg from '../home-kids.webp'
+import kidsImg from '../homeKidsData'
 import AdSlot from '../components/AdSlot'
 import { isMuted, toggleMute } from '../services/audioService'
 import { getNightMode, setNightMode } from '../services/displaySettingsService'
